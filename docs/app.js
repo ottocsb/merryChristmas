@@ -266,9 +266,16 @@ for (let i=0;i<13;i++) bulb(195+i*95,913,7+Math.min(i,12-i));
 
 const chime = new Audio("assets/stop.wav");
 chime.volume = .45;
+let touchSpin = false;
+function vibrate(ms) {
+  if (!touchSpin || document.hidden) return;
+  try { navigator.vibrate?.(ms); }
+  catch { /* 浏览器限制震动时，仍然正常揭晓。 */ }
+}
 function stopDrum(drum,index) {
   drum.style.transform = "";
   drum.parentElement.classList.add("stopped");
+  vibrate(index === drums.length-1 ? 48 : 18);
   if (!song.paused) {
     chime.currentTime = 0;
     chime.playbackRate = .9 + index*.12;
@@ -286,11 +293,13 @@ const lever = $("lever");
 const handle = lever.parentElement;
 let drag, launchTimer;
 function resetHandle() {
+  if (drag) touchSpin = false;
   drag = null;
   handle.classList.remove("dragging");
   handle.style.removeProperty("--pull");
 }
 function ready() {
+  touchSpin = false;
   cancelAnimationFrame(confettiFrame);
   $("burst").width = 0;
   winner.classList.remove("rolling");
@@ -304,6 +313,7 @@ function ready() {
 }
 function launch() {
   if (lever.disabled) return;
+  vibrate(36);
   drag = null;
   lever.disabled = true;
   handle.style.setProperty("--pull",1);
@@ -312,7 +322,8 @@ function launch() {
 lever.onpointerdown = e => {
   if (!e.isPrimary || e.button !== 0 || lever.disabled || drag) return;
   lever.setPointerCapture(e.pointerId);
-  drag = {id:e.pointerId, start:e.clientY, distance:handle.getBoundingClientRect().height};
+  touchSpin = e.pointerType === "touch";
+  drag = {id:e.pointerId, start:e.clientY, distance:handle.getBoundingClientRect().height, notch:0};
   handle.classList.add("dragging");
 };
 lever.onpointermove = lever.onpointerup = e => {
@@ -320,6 +331,12 @@ lever.onpointermove = lever.onpointerup = e => {
   const pull = Math.max(0,(e.clientY-drag.start)/drag.distance);
   if (pull >= .92) return launch();
   if (e.type === "pointerup") return resetHandle();
+  // 每个刻度只震一次，避免手指在同一位置来回移动时连续震动。
+  const notch = Math.floor(pull*4);
+  if (notch > drag.notch) {
+    drag.notch = notch;
+    vibrate(9);
+  }
   handle.style.setProperty("--pull",pull);
 };
 lever.onpointercancel = lever.onlostpointercapture = e => {
@@ -363,9 +380,10 @@ function spin() {
 }
 $("reveal").onclick = ready;
 $("replay").onclick = ready;
-$("skip").onclick = finish;
+$("skip").onclick = () => { vibrate(0); finish(); };
 winner.onclose = () => {
   if (winner.open) return;
+  vibrate(0);
   clearTimeout(launchTimer);
   resetHandle();
   cancelAnimationFrame(spinFrame);
