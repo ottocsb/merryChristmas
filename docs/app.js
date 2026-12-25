@@ -287,6 +287,8 @@ function finish() {
   drums.forEach(drum => { drum.style.transform = ""; });
   winner.classList.remove("rolling");
   $("spinning").hidden = true;
+  $("spinTitle").textContent = "再次下拉可重播本次结果";
+  lever.disabled = false;
   if (snowy) celebrate();
 }
 const lever = $("lever");
@@ -298,8 +300,7 @@ function resetHandle() {
   handle.classList.remove("dragging");
   handle.style.removeProperty("--pull");
 }
-function ready() {
-  touchSpin = false;
+function prepareReels() {
   cancelAnimationFrame(confettiFrame);
   $("burst").width = 0;
   winner.classList.remove("rolling");
@@ -307,12 +308,17 @@ function ready() {
   drums.forEach(drum => drum.parentElement.classList.remove("stopped"));
   $("spinning").hidden = false;
   $("spinTitle").textContent = "按住右侧红球，向下拉到底";
+}
+function ready() {
+  touchSpin = false;
+  prepareReels();
   lever.disabled = false;
   if (!winner.open) winner.showModal();
   lever.focus({preventScroll:true});
 }
 function launch() {
   if (lever.disabled) return;
+  if ($("spinning").hidden) prepareReels();
   vibrate(36);
   drag = null;
   lever.disabled = true;

@@ -169,12 +169,12 @@ details p{margin-bottom:2px}
     radial-gradient(circle at 40% 32%,#ff6354,#eb0b17 38%,#aa0011 58%,#600318 76%,#fc5225 92%);
   box-shadow:inset 0 1px 2px #ffdda0,inset 0 -2px 4px #ff88098c,0 3px 6px #11072199;
 }
-.ready .handle:not(.dragging) #lever:before{animation:beckon 1.5s ease-in-out infinite alternate}
+.handle:not(.dragging) #lever:enabled:before{animation:beckon 1.5s ease-in-out infinite alternate}
 .dragging #lever{cursor:grabbing}
 .dragging #lever:before{filter:drop-shadow(0 0 10px #ffbd45)}
 @keyframes beckon{to{filter:drop-shadow(0 0 8px #ffb842)}}
 .handle svg{position:absolute;top:82%;left:100%;translate:-50%;width:clamp(17px,5vw,26px);height:auto;color:var(--gold);stroke-width:2.5;display:none}
-.ready .handle:not(.dragging) svg{display:block;animation:pullHint 1.3s ease-in-out infinite}
+.handle:not(.dragging) #lever:enabled + svg{display:block;animation:pullHint 1.3s ease-in-out infinite}
 @keyframes pullHint{50%{transform:translateY(24%);opacity:.6}}
 .bulb{position:absolute;width:4.8%;aspect-ratio:1;translate:-50% -50%;
   background:radial-gradient(closest-side,#fffef2 16%,#ffdd7abc 37%,transparent);
