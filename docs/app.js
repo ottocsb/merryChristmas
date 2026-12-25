@@ -188,7 +188,7 @@ $("weather").onclick = () => { snowy = !snowy; setWeather(); };
 setWeather();
 
 const winner = $("winner");
-let timer, confettiFrame;
+let spinFrame, confettiFrame;
 $("rulesBtn").onclick = () => $("rules").showModal();
 for (const modal of document.querySelectorAll("dialog")) {
   modal.querySelector(".close").onclick = () => modal.close();
@@ -222,36 +222,105 @@ function celebrate() {
   }
   confettiFrame = requestAnimationFrame(tick);
 }
+// 每个滚筒的第 0 面固定为对应的中奖数字，旋转只控制展示。
+const ticket = String(result.ticket).padStart(3,"0");
+$("spinTitle").textContent = demo ? "正在揭晓试抽号码…" : "正在揭晓圣诞幸运号…";
+$("winnerTitle").textContent = (demo ? "试抽结果" : "圣诞幸运儿") + " · 第 " + ticket + " 号";
+$("name").textContent = "@"+result.user;
+$("quote").textContent = result.text;
+$("source").href = result.link;
+$("notice").textContent = demo ? "仅供演示 · 正式活动于东八区 21:00 截止" : "圣诞快乐，愿你心想事成！";
+
+const drums = [...ticket].map((digit, column) => {
+  const reel = element("div", "", "reel");
+  const drum = element("div", "", "drum");
+  for (let i=0; i<12; i++) {
+    const face = element("span", "", "face");
+    face.style.setProperty("--angle", i*30+"deg");
+    if (i%2) {
+      const toy = element("span", "", "toy");
+      const n = (column*3 + (i-1)/2) % 9;
+      toy.style.backgroundPosition = (n%3)*50 + "% " + Math.floor(n/3)*50 + "%";
+      face.append(toy);
+    } else {
+      face.textContent = (Number(digit)+i/2)%10;
+    }
+    drum.append(face);
+  }
+  reel.append(drum);
+  $("reels").append(reel);
+  return drum;
+});
+// 灯泡坐标对应机身原图的两侧和底部。
+function bulb(x,y,index) {
+  const light = element("i","","bulb");
+  light.style.left = x/1610*100+"%";
+  light.style.top = y/977*100+"%";
+  light.style.animationDelay = -index*.14+"s";
+  $("reels").parentElement.append(light);
+}
+for (let i=0;i<7;i++) {
+  bulb(72,378+i*81,i);
+  bulb(1465,378+i*81,i);
+}
+for (let i=0;i<13;i++) bulb(195+i*95,913,7+Math.min(i,12-i));
+
+const chime = new Audio("assets/stop.wav");
+chime.volume = .45;
+function stopDrum(drum,index) {
+  drum.style.transform = "";
+  drum.parentElement.classList.add("stopped");
+  if (!song.paused) {
+    chime.currentTime = 0;
+    chime.playbackRate = .9 + index*.12;
+    chime.play().catch(() => {});
+  }
+}
 function finish() {
-  clearTimeout(timer);
+  cancelAnimationFrame(spinFrame);
+  drums.forEach(drum => { drum.style.transform = ""; });
   winner.classList.remove("rolling");
-  $("winnerTitle").textContent = demo ? "试抽结果 · 仅供演示" : "恭喜圣诞幸运儿";
-  $("name").textContent = "@"+result.user;
-  $("quote").textContent = result.text;
-  $("source").href = result.link;
-  $("notice").textContent = "第 "+result.ticket+" 号  ·  " + (demo ? "正式活动于东八区 21:00 截止" : "圣诞快乐！");
-  $("outcome").hidden = false;
-  $("skip").hidden = true;
+  $("spinning").hidden = true;
   if (snowy) celebrate();
 }
-$("reveal").onclick = () => {
-  $("outcome").hidden = true;
-  $("skip").hidden = false;
-  $("winnerTitle").textContent = demo ? "正在揭晓试抽结果…" : "正在揭晓幸运儿…";
+function spin() {
+  cancelAnimationFrame(confettiFrame);
+  $("burst").width = 0;
+  $("spinning").hidden = false;
   winner.classList.add("rolling");
-  winner.showModal();
-  if (!snowy) return finish();
-  let step = 0;
-  function roll() {
-    if (step === 32) return finish();
-    $("name").textContent = "@"+people[Math.floor(step*people.length/32)].user;
-    timer = setTimeout(roll, 45+Math.pow(step++/32,5)*270);
+  drums.forEach(drum => drum.parentElement.classList.remove("stopped"));
+  if (!winner.open) winner.showModal();
+  const gentle = reduce && !snowy;
+  const start = performance.now();
+  function roll(now) {
+    const elapsed = Math.max(0,now-start);
+    let spinning = false;
+    drums.forEach((drum,i) => {
+      if (drum.parentElement.classList.contains("stopped")) return;
+      const delay = gentle ? 0 : i*140;
+      const stopAt = gentle ? 850+i*410 : 2150+i*750;
+      const t = Math.max(0,elapsed-delay)/(stopAt-delay);
+      if (t>=1) return stopDrum(drum,i);
+      spinning = true;
+      // 匀加速、巡航、减速，结束前轻微回弹。减少动态效果时缩短行程。
+      const travel = gentle ? 3+i*2 : 21+i*10;
+      const progress = t<.15 ? t*t/.3 : t<.55 ? t-.075 : .7-(1-t)**2/.9;
+      const bounce = t>.88 && !gentle ? 3*Math.sin((t-.88)/.12*Math.PI) : 0;
+      const angle = (progress/.7-1)*travel*30 + bounce;
+      drum.style.transform = "rotateX("+angle+"deg)";
+    });
+    if (spinning) spinFrame = requestAnimationFrame(roll);
+    else finish();
   }
-  roll();
-};
+  roll(start);
+}
+$("reveal").onclick = spin;
+$("replay").onclick = spin;
 $("skip").onclick = finish;
 winner.onclose = () => {
-  clearTimeout(timer);
+  if (winner.open) return;
+  cancelAnimationFrame(spinFrame);
   cancelAnimationFrame(confettiFrame);
+  chime.pause();
   $("burst").width = 0;
 };

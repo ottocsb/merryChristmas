@@ -97,18 +97,27 @@
     </details>
     <a class="mobile-original" href="https://www.threads.com/@ottobbbb/post/DhW0gmCk4ac" target="_blank" rel="noopener">查看 Threads 原帖 ↗</a>
   </dialog>
-  <dialog id="winner" class="glass" aria-labelledby="winnerTitle">
+  <dialog id="winner" class="glass" aria-label="揭晓幸运儿">
     <canvas id="burst" aria-hidden="true"></canvas>
     <button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button>
-    <span class="toy present"></span>
-    <p id="winnerTitle"></p>
-    <div id="name"></div>
-    <div id="outcome" aria-live="polite" hidden>
-      <p id="quote"></p>
-      <a id="source" target="_blank" rel="noopener">查看原回复 <svg><use href="#external"/></svg></a>
-      <p id="notice"></p>
+    <div class="machine" aria-hidden="true">
+      <img src="assets/machine.png" alt="" width="1610" height="977">
+      <div id="reels"></div>
     </div>
-    <button class="primary" id="skip">跳过动画</button>
+    <div class="prize" aria-live="polite">
+      <div id="spinning">
+        <p id="spinTitle"></p>
+        <button id="skip">跳过动画</button>
+      </div>
+      <div id="outcome">
+        <p id="winnerTitle"></p>
+        <div id="name"></div>
+        <p id="quote"></p>
+        <a id="source" target="_blank" rel="noopener">查看原回复 <svg><use href="#external"/></svg></a>
+        <p id="notice"></p>
+        <button id="replay"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 1.5 7"/></svg>再看一次</button>
+      </div>
+    </div>
   </dialog>
 </body>
 </html>

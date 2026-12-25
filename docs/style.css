@@ -126,16 +126,72 @@ details{border-top:var(--border);padding-top:16px;font-size:14px}
 code{overflow-wrap:anywhere;user-select:all}
 details p{margin-bottom:2px}
 .mobile-original{display:none}
-#winner{text-align:center;padding:48px 22px 34px}
-.present{background-position:100% 0;width:116px}
-.rolling .present{animation:wiggle .38s infinite alternate}
-@keyframes wiggle{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
-#winnerTitle{font-size:21px;letter-spacing:3px;color:#fff6e7;margin:10px 0}
-#name{color:var(--gold);font-size:clamp(24px,4vw,34px);font-weight:700;overflow-wrap:anywhere}
-#quote{font-size:20px;overflow-wrap:anywhere;white-space:pre-wrap}
+#winner{
+  width:min(94%,604px);max-height:94dvh;padding:26px 0 20px;text-align:center;
+  background:linear-gradient(#07193261,#081c38cb 68%,#06132bf5),url(assets/forest.png) center/cover;
+  box-shadow:inset 0 1px 2px #ffedbd80,0 28px 90px #0007;
+}
+#winner .close{z-index:3;top:10px;right:10px;background:#091328a8}
+#burst{z-index:2}
+.machine{position:relative;width:min(96%,85dvh);margin:auto;left:1.7%;filter:drop-shadow(0 10px 14px #020a1c80)}
+.machine img{display:block;width:100%;height:auto}
+.bulb{position:absolute;width:4.8%;aspect-ratio:1;translate:-50% -50%;
+  background:radial-gradient(closest-side,#fffef2 16%,#ffdd7abc 37%,transparent);
+  animation:bulb .8s ease-in-out infinite alternate}
+.rolling .bulb{animation-duration:.36s}
+@keyframes bulb{from{opacity:.12}to{opacity:1}}
+/* 窗口与机身金边对齐，滚筒和图案都按窗口高度缩放。 */
+#reels{
+  position:absolute;inset:34.2% 12.1% 11.9% 7.6%;display:flex;gap:1.3%;padding:.35%;
+  border-radius:3.3% / 8%;overflow:hidden;container-type:size;background:#512609;
+}
+#reels:before,#reels:after{
+  content:"";position:absolute;top:44%;left:0;width:4%;height:12%;z-index:1;
+  clip-path:polygon(0 0,100% 50%,0 100%);background:linear-gradient(#e5830f,#ffe793 38%,#d07a07 60%,#853606);
+}
+#reels:after{left:auto;right:0;scale:-1 1}
+.reel{
+  flex:1;min-width:0;overflow:hidden;position:relative;border-radius:5% / 4%;
+  background:linear-gradient(90deg,#bc8654,#ffedc5 4%,#fff9e5 25%,#fff5d7 90%,#c68f53);
+}
+.reel:after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(#491700cc,#ac6c2938 12%,#ffc7601f 30%,#d38a2c 31%,transparent 32%,#fff3 46%,transparent 54%,transparent 68%,#d38a2c 69%,#ffc7601f 70%,#96552d42 88%,#461400de);
+}
+.drum{height:100%}
+.rolling .drum{transform-style:preserve-3d;will-change:transform}
+.face{
+  position:absolute;inset:30% 0;display:grid;place-items:center;backface-visibility:hidden;
+  transform:rotateX(var(--angle)) translateZ(68cqh);
+  font:bold 40cqh/1 "Times New Roman",serif;color:#b51925;
+  font-variant-numeric:lining-nums tabular-nums;
+  text-shadow:0 1px #fff,0 2px #77131d,0 4px 5px #6e1d0038;
+}
+.face .toy{width:31cqh}
+/* 停稳后只保留正面三格，避免移动浏览器切换合成层时漏绘数字。 */
+#winner:not(.rolling) .face:nth-child(n+3):not(:last-child){display:none}
+#winner:not(.rolling) .face:first-child{transform:none;backface-visibility:visible}
+.stopped:after{animation:land .35s ease-out}
+@keyframes land{from{background-color:#ffe396bf}to{background-color:transparent}}
+.prize{display:grid;align-items:center;padding:10px 22px 0}
+.prize>div{grid-area:1/1;min-width:0}
+.prize p:first-child{font-size:16px;letter-spacing:2px;color:#fff6e7;margin:0 0 4px}
+.rolling #spinning:before{content:"Good Luck!";display:block;font:52px/1.2 Christmas,cursive;color:var(--gold)}
+.rolling #outcome{visibility:hidden}
+#winner:not(.rolling) #outcome{animation:unveil .4s ease-out}
+@keyframes unveil{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#name{color:var(--gold);font-size:clamp(23px,5vw,34px);font-weight:700;overflow-wrap:anywhere;line-height:1.35}
+#quote{font-size:19px;overflow-wrap:anywhere;white-space:pre-wrap;margin:4px 0}
 #source{justify-content:center;font-size:14px}
-#notice{border-top:var(--border);padding-top:18px;margin:24px 0 0;font-size:14px}
-#skip{margin-top:28px;height:44px;font-size:15px}
+#notice{margin:12px 0;color:var(--muted);font-size:13px}
+#skip,#replay{background:#ffffff17;border-radius:22px;padding:9px 22px;font-size:14px}
+#skip{margin-top:18px}
+#replay svg{vertical-align:-.24em;margin-right:7px}
+@media(max-width:520px){
+  #winner{padding-top:42px;border-radius:26px}
+  .prize p:first-child{font-size:15px}
+  #quote{font-size:17px}
+}
 .still *,.still :after{animation:none!important}
 @media(min-width:1827px){.art{width:1940px;mask-image:linear-gradient(to right,transparent,#000 10% 90%,transparent)}}
 @media(max-width:1199px){
