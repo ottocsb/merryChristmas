@@ -100,9 +100,13 @@
   <dialog id="winner" class="glass" aria-label="揭晓幸运儿">
     <canvas id="burst" aria-hidden="true"></canvas>
     <button class="close" aria-label="关闭"><svg><use href="#close"/></svg></button>
-    <div class="machine" aria-hidden="true">
-      <img src="assets/machine.png" alt="" width="1610" height="977">
-      <div id="reels"></div>
+    <div class="machine">
+      <img src="assets/machine.png" alt="" width="1610" height="977" draggable="false">
+      <div id="reels" aria-hidden="true"></div>
+      <div class="handle">
+        <button id="lever" aria-label="下拉红球，揭晓幸运儿" aria-describedby="spinTitle"></button>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 7 6 7-6M5 13l7 6 7-6"/></svg>
+      </div>
     </div>
     <div class="prize" aria-live="polite">
       <div id="spinning">

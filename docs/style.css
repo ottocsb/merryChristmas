@@ -133,8 +133,45 @@ details p{margin-bottom:2px}
 }
 #winner .close{z-index:3;top:10px;right:10px;background:#091328a8}
 #burst{z-index:2}
-.machine{position:relative;width:min(96%,85dvh);margin:auto;left:1.7%;filter:drop-shadow(0 10px 14px #020a1c80)}
-.machine img{display:block;width:100%;height:auto}
+.machine{position:relative;width:min(87%,85dvh);margin:auto;left:-4%;filter:drop-shadow(0 10px 14px #020a1c80);user-select:none}
+.machine img{display:block;width:100%;height:auto;clip-path:inset(0 5.8% 0 0)}
+/* 拉杆以机身右侧为支点，红球和金属杆共用同一段行程。 */
+@property --pull{syntax:"<number>";inherits:true;initial-value:0}
+.handle{
+  position:absolute;top:40%;left:94%;width:8%;height:44%;--pull:0;
+  transition:--pull .38s cubic-bezier(.22,1.35,.4,1);
+}
+.handle.dragging{transition:none}
+.handle:before,.handle:after{content:"";position:absolute;top:50%;left:0;translate:0 -50%}
+.handle:before{
+  width:100%;height:12%;transform-origin:left;
+  transform:skewY(atan(calc((var(--pull) - .5)*3.34)));
+  background:linear-gradient(#7f3604,#e59822 16%,#fff4af 32%,#c6740e 57%,#7c3505 80%,#f8be46);
+}
+.handle:after{
+  width:39%;height:32%;left:-4%;border-radius:15% 55% 55% 15%;
+  background:linear-gradient(#8b3d06,#fbac24 14%,#ffffbf 32%,#d47a06 55%,#803207 78%,#ec9a1c 95%);
+  box-shadow:inset 2px 0 2px #6c1b04,inset -2px 0 2px #ffdd79;
+}
+#lever{
+  position:absolute;left:100%;top:calc(var(--pull)*100%);translate:-50% -50%;z-index:1;
+  width:max(118%,48px);aspect-ratio:1;border-radius:50%;opacity:1;display:grid;place-items:center;
+  cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
+}
+#lever:disabled{cursor:default}
+#lever:before{
+  content:"";width:clamp(34px,10vw,88%);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(ellipse 22% 14% at 32% 21%,#fff8de,#fffc 26%,transparent 100%),
+    radial-gradient(circle at 40% 32%,#ff6354,#eb0b17 38%,#aa0011 58%,#600318 76%,#fc5225 92%);
+  box-shadow:inset 0 1px 2px #ffdda0,inset 0 -2px 4px #ff88098c,0 3px 6px #11072199;
+}
+.ready .handle:not(.dragging) #lever:before{animation:beckon 1.5s ease-in-out infinite alternate}
+.dragging #lever{cursor:grabbing}
+.dragging #lever:before{filter:drop-shadow(0 0 10px #ffbd45)}
+@keyframes beckon{to{filter:drop-shadow(0 0 8px #ffb842)}}
+.handle svg{position:absolute;top:82%;left:100%;translate:-50%;width:clamp(17px,5vw,26px);height:auto;color:var(--gold);stroke-width:2.5;display:none}
+.ready .handle:not(.dragging) svg{display:block;animation:pullHint 1.3s ease-in-out infinite}
+@keyframes pullHint{50%{transform:translateY(24%);opacity:.6}}
 .bulb{position:absolute;width:4.8%;aspect-ratio:1;translate:-50% -50%;
   background:radial-gradient(closest-side,#fffef2 16%,#ffdd7abc 37%,transparent);
   animation:bulb .8s ease-in-out infinite alternate}
@@ -171,14 +208,17 @@ details p{margin-bottom:2px}
 /* 停稳后只保留正面三格，避免移动浏览器切换合成层时漏绘数字。 */
 #winner:not(.rolling) .face:nth-child(n+3):not(:last-child){display:none}
 #winner:not(.rolling) .face:first-child{transform:none;backface-visibility:visible}
+.face[data-digit]:before{content:attr(data-digit)}
+.ready .face:first-child:before{content:"";width:35cqh;aspect-ratio:1;background:url(assets/ornaments.png) 100% 0/300% 300%}
 .stopped:after{animation:land .35s ease-out}
 @keyframes land{from{background-color:#ffe396bf}to{background-color:transparent}}
 .prize{display:grid;align-items:center;padding:10px 22px 0}
 .prize>div{grid-area:1/1;min-width:0}
 .prize p:first-child{font-size:16px;letter-spacing:2px;color:#fff6e7;margin:0 0 4px}
-.rolling #spinning:before{content:"Good Luck!";display:block;font:52px/1.2 Christmas,cursive;color:var(--gold)}
-.rolling #outcome{visibility:hidden}
-#winner:not(.rolling) #outcome{animation:unveil .4s ease-out}
+#spinning:not([hidden]):before{content:"Good Luck!";display:block;font:52px/1.2 Christmas,cursive;color:var(--gold)}
+.ready #skip{display:none}
+.ready #outcome,.rolling #outcome{visibility:hidden}
+#winner:not(.rolling,.ready) #outcome{animation:unveil .4s ease-out}
 @keyframes unveil{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #name{color:var(--gold);font-size:clamp(23px,5vw,34px);font-weight:700;overflow-wrap:anywhere;line-height:1.35}
 #quote{font-size:19px;overflow-wrap:anywhere;white-space:pre-wrap;margin:4px 0}

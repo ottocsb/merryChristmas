@@ -224,7 +224,6 @@ function celebrate() {
 }
 // 每个滚筒的第 0 面固定为对应的中奖数字，旋转只控制展示。
 const ticket = String(result.ticket).padStart(3,"0");
-$("spinTitle").textContent = demo ? "正在揭晓试抽号码…" : "正在揭晓圣诞幸运号…";
 $("winnerTitle").textContent = (demo ? "试抽结果" : "圣诞幸运儿") + " · 第 " + ticket + " 号";
 $("name").textContent = "@"+result.user;
 $("quote").textContent = result.text;
@@ -243,7 +242,7 @@ const drums = [...ticket].map((digit, column) => {
       toy.style.backgroundPosition = (n%3)*50 + "% " + Math.floor(n/3)*50 + "%";
       face.append(toy);
     } else {
-      face.textContent = (Number(digit)+i/2)%10;
+      face.dataset.digit = (Number(digit)+i/2)%10;
     }
     drum.append(face);
   }
@@ -283,13 +282,61 @@ function finish() {
   $("spinning").hidden = true;
   if (snowy) celebrate();
 }
-function spin() {
+const lever = $("lever");
+const handle = lever.parentElement;
+let drag, launchTimer;
+function resetHandle() {
+  drag = null;
+  handle.classList.remove("dragging");
+  handle.style.removeProperty("--pull");
+}
+function ready() {
   cancelAnimationFrame(confettiFrame);
   $("burst").width = 0;
-  $("spinning").hidden = false;
-  winner.classList.add("rolling");
+  winner.classList.remove("rolling");
+  winner.classList.add("ready");
   drums.forEach(drum => drum.parentElement.classList.remove("stopped"));
+  $("spinning").hidden = false;
+  $("spinTitle").textContent = "按住右侧红球，向下拉到底";
+  lever.disabled = false;
   if (!winner.open) winner.showModal();
+  lever.focus({preventScroll:true});
+}
+function launch() {
+  if (lever.disabled) return;
+  drag = null;
+  lever.disabled = true;
+  handle.style.setProperty("--pull",1);
+  launchTimer = setTimeout(spin,180);
+}
+lever.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0 || lever.disabled || drag) return;
+  lever.setPointerCapture(e.pointerId);
+  drag = {id:e.pointerId, start:e.clientY, distance:handle.getBoundingClientRect().height};
+  handle.classList.add("dragging");
+};
+lever.onpointermove = lever.onpointerup = e => {
+  if (e.pointerId !== drag?.id) return;
+  const pull = Math.max(0,(e.clientY-drag.start)/drag.distance);
+  if (pull >= .92) return launch();
+  if (e.type === "pointerup") return resetHandle();
+  handle.style.setProperty("--pull",pull);
+};
+lever.onpointercancel = lever.onlostpointercapture = e => {
+  if (e.pointerId === drag?.id) resetHandle();
+};
+// 键盘和辅助技术触发的点击也先演示下拉，普通点按不启动。
+lever.onclick = e => { if (e.detail === 0 && !drag) launch(); };
+lever.onkeydown = e => {
+  if (e.key === "ArrowDown" && !drag) {
+    e.preventDefault();
+    launch();
+  }
+};
+function spin() {
+  resetHandle();
+  winner.classList.replace("ready","rolling");
+  $("spinTitle").textContent = demo ? "正在揭晓试抽号码…" : "正在揭晓圣诞幸运号…";
   const gentle = reduce && !snowy;
   const start = performance.now();
   function roll(now) {
@@ -314,11 +361,13 @@ function spin() {
   }
   roll(start);
 }
-$("reveal").onclick = spin;
-$("replay").onclick = spin;
+$("reveal").onclick = ready;
+$("replay").onclick = ready;
 $("skip").onclick = finish;
 winner.onclose = () => {
   if (winner.open) return;
+  clearTimeout(launchTimer);
+  resetHandle();
   cancelAnimationFrame(spinFrame);
   cancelAnimationFrame(confettiFrame);
   chime.pause();
