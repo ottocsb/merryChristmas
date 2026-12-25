@@ -31,34 +31,33 @@ function element(tag, text, cls) {
   if (cls) node.className = cls;
   return node;
 }
-function card({id, user, posts}) {
-  const item = element("article", "", "person");
-  const icon = element("span", "", "toy");
-  const n = (id*4 + 6) % 9;
-  icon.style.backgroundPosition = (n%3)*50 + "% " + Math.floor(n/3)*50 + "%";
-  const body = element("div", "");
-  body.append(element("h3", "@"+user));
-  for (const {code, clock, text} of posts) {
-    const link = element("a", text, "reply");
+function row({id, user, posts}) {
+  const item = element("li", "", "person");
+  item.append(element("span",String(id).padStart(3,"0"),"number"), element("h3", "@"+user));
+  const body = element("div", "", "posts");
+  for (const {code, clock, text} of latest ? [...posts].reverse() : posts) {
+    const link = element("a", "", "reply");
     link.href = "https://www.threads.com/@" + user + "/post/" + code;
     link.target = "_blank";
     link.rel = "noopener";
     link.title = "查看原回复";
-    link.append(element("time", clock));
+    link.append(element("span", text), element("time", clock));
     body.append(link);
   }
-  item.append(icon, body, element("span", "#"+String(id).padStart(3,"0"), "number"));
+  item.append(body);
   return item;
 }
 
 const perPage = 12;
+let latest = false;
 function showPage(page = 1) {
   const term = $("query").value.trim().toLowerCase().replace(/^@/, "");
-  const matches = people.filter(p => p.user.includes(term) ||
+  const matches = people.filter(p => p.user.includes(term) || String(p.id).padStart(3,"0") === term.replace(/^#/,"") ||
     p.posts.some(post => post.text.toLowerCase().includes(term)));
+  if (latest) matches.sort((a,b) => b.posts.at(-1).clock.localeCompare(a.posts.at(-1).clock));
   $("matches").hidden = !term;
   $("matches").textContent = matches.length ? "找到 " + matches.length + " 位参与者" : "没有匹配的留言，试试其他关键词。";
-  $("cards").replaceChildren(...matches.slice((page-1)*perPage, page*perPage).map(card));
+  $("roster").replaceChildren(...matches.slice((page-1)*perPage, page*perPage).map(row));
   const pages = Math.ceil(matches.length/perPage);
   const nav = $("pages");
   nav.replaceChildren();
@@ -82,6 +81,14 @@ function showPage(page = 1) {
   add("›", page+1, "下一页");
 }
 $("query").oninput = () => showPage();
+for (const button of [$("byNumber"), $("byTime")]) {
+  button.onclick = () => {
+    latest = button === $("byTime");
+    $("byNumber").setAttribute("aria-pressed", !latest);
+    $("byTime").setAttribute("aria-pressed", latest);
+    showPage();
+  };
+}
 showPage();
 
 const song = $("song");
