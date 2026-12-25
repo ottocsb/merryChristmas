@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="pine" x2="0" y2="1">
+      <stop stop-color="#73f1bd"/>
+      <stop offset="1" stop-color="#00ad77"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#0a2044"/>
+  <rect x="28" y="48" width="8" height="11" rx="2" fill="#ffbf62"/>
+  <path d="M32 12 17 29h7L12 41h8L8 53h48L44 41h8L40 29h7Z"
+        fill="url(#pine)" stroke="#0db17d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M17 39Q33 40 42 29" fill="none" stroke="#fff1ba" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="26" cy="28" r="4" fill="#ff4945"/>
+  <circle cx="40" cy="44" r="4.5" fill="#ff4945"/>
+  <circle cx="23" cy="47" r="3" fill="#ffda70"/>
+  <path d="m32 4 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#ffda68" stroke="#ffda68" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>
