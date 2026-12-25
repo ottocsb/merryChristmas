@@ -1,0 +1,4 @@
+demo/
+final/
+__pycache__/
+*.dat

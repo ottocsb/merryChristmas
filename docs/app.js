@@ -1,0 +1,250 @@
+const $ = id => document.getElementById(id);
+const {result, replies} = drawData;
+const demo = result.mode === "demo";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const grouped = new Map();
+for (const [user, code, clock, text] of replies) {
+  if (!grouped.has(user)) grouped.set(user, []);
+  grouped.get(user).push({code, clock, text});
+}
+const people = [...grouped.keys()].sort().map((user, i) => ({
+  user, id: i+1, posts: grouped.get(user)
+}));
+const cutoff = "2026 年 12 月 25 日 " + result.cutoff.slice(11,16);
+$("mode").textContent = demo ? "演示版" : "已开奖";
+$("total").textContent = people.length;
+$("count").textContent = replies.length;
+$("cutoff").textContent = "截止于 " + cutoff + "（UTC+8）";
+$("scope").textContent = (demo ? "本页仅为演示，正式活动于东八区 21:00 截止。" : "") +
+  "统计东八区 " + cutoff + " 前可见的原帖回复，共 " + people.length + " 人参与，送出一份 ChatGPT Plus。";
+$("limit").textContent = Math.floor(65536/people.length)*people.length;
+$("digest").textContent = result.entries_sha256;
+$("round").textContent = "drand 第 " + result.round_url.split("/").pop() + " 轮";
+$("randomness").textContent = result.randomness;
+$("formula").textContent = "第 " + result.group + " 组 · " + result.number + " % " + people.length + " + 1 = " + result.ticket;
+$("beacon").href = result.round_url;
+
+// 回复内容只写入文本节点，链接限定在 Threads。
+function element(tag, text, cls) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function card({id, user, posts}) {
+  const item = element("article", "", "person");
+  const icon = element("span", "", "toy");
+  const n = (id*4 + 6) % 9;
+  icon.style.backgroundPosition = (n%3)*50 + "% " + Math.floor(n/3)*50 + "%";
+  const body = element("div", "");
+  body.append(element("h3", "@"+user));
+  for (const {code, clock, text} of posts) {
+    const link = element("a", text, "reply");
+    link.href = "https://www.threads.com/@" + user + "/post/" + code;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.title = "查看原回复";
+    link.append(element("time", clock));
+    body.append(link);
+  }
+  item.append(icon, body, element("span", "#"+String(id).padStart(3,"0"), "number"));
+  return item;
+}
+
+const perPage = 12;
+function showPage(page = 1) {
+  const term = $("query").value.trim().toLowerCase().replace(/^@/, "");
+  const matches = people.filter(p => p.user.includes(term) ||
+    p.posts.some(post => post.text.toLowerCase().includes(term)));
+  $("matches").hidden = !term;
+  $("matches").textContent = matches.length ? "找到 " + matches.length + " 位参与者" : "没有匹配的留言，试试其他关键词。";
+  $("cards").replaceChildren(...matches.slice((page-1)*perPage, page*perPage).map(card));
+  const pages = Math.ceil(matches.length/perPage);
+  const nav = $("pages");
+  nav.replaceChildren();
+  if (pages <= 1) return;
+  function add(text, target, label) {
+    const button = element("button", text);
+    button.setAttribute("aria-label", label || "第 "+target+" 页");
+    button.disabled = target < 1 || target > pages;
+    if (target === page) button.setAttribute("aria-current","page");
+    button.onclick = () => {
+      showPage(target);
+      $("list").scrollIntoView({behavior:"instant"});
+    };
+    nav.append(button);
+  }
+  add("‹", page-1, "上一页");
+  for (let i=1; i<=pages; i++) {
+    if (i===1 || i===pages || Math.abs(page-i)<=1) add(i,i);
+    else if (i===page-2 || i===page+2) nav.append(element("span","…"));
+  }
+  add("›", page+1, "下一页");
+}
+$("query").oninput = () => showPage();
+showPage();
+
+const song = $("song");
+song.volume = 0.38;
+$("music").onclick = async () => {
+  if (song.paused) {
+    try { await song.play(); }
+    catch { $("music").title = "播放失败，请重试"; return; }
+  } else song.pause();
+  $("music").setAttribute("aria-pressed", !song.paused);
+  $("music").title = song.paused ? "播放音乐" : "暂停音乐";
+};
+
+// 用时间驱动飘雪，离开首屏即暂停渲染。
+const snow = $("flakes");
+const pen = snow.getContext("2d");
+const art = document.querySelector(".art");
+let snowy = !reduce, visible = true, snowFrame, dots = [];
+let globe;
+function resizeSnow() {
+  snow.width = snow.clientWidth;
+  snow.height = snow.clientHeight;
+  const bounds = art.getBoundingClientRect();
+  const area = snow.getBoundingClientRect();
+  globe = {
+    x:bounds.left-area.left+bounds.width*.696,
+    y:bounds.top-area.top+bounds.height*.48,
+    radius:bounds.width*.166
+  };
+  dots = Array.from({length:Math.round(snow.width*snow.height/4100)}, (_,i) => ({
+    x:Math.random()*snow.width, y:Math.random()*snow.height,
+    size:Math.random()**3*2.6+.55, phase:Math.random()*6.28, golden:i%9===0
+  }));
+}
+// 一束金色星尘沿水晶球外沿划过，轨迹随图片位置缩放。
+function stardust(t) {
+  const {x,y,radius} = globe;
+  const progress = t%7 / 4.5;
+  if (progress > 1.24) return;
+  pen.save();
+  pen.shadowColor = "#ffb33e";
+  pen.shadowBlur = 8;
+  for (let i=0;i<90;i++) {
+    const p = progress-i/380;
+    if (p<0 || p>1) continue;
+    const angle = p*2.8*Math.PI;
+    const wave = i*.07*Math.sin(i*13+t*4);
+    const u = x - Math.sin(angle)*radius*(.57+.8*p) + wave;
+    const v = y + radius*(-1.03+1.77*p-.14*Math.cos(angle)) + wave;
+    pen.globalAlpha = (1-i/90)*Math.min(1,p*9,(1-p)*9);
+    pen.fillStyle = i%3 ? "#ffca56" : "#fff4bf";
+    pen.beginPath();
+    pen.arc(u,v,i===0 ? 3 : .6+i%5*.3,0,Math.PI*2);
+    pen.fill();
+  }
+  pen.restore();
+}
+function snowfall(ms) {
+  const t = ms/1000;
+  pen.clearRect(0,0,snow.width,snow.height);
+  for (const dot of dots) {
+    const {size, phase, golden} = dot;
+    const x = dot.x + Math.sin(t*.8+phase)*size*10;
+    const y = (dot.y+t*(golden ? 3 : 15+size*15))%snow.height;
+    pen.globalAlpha = .48+.3*Math.sin(t*1.6+phase);
+    pen.fillStyle = golden ? "#ffcf70" : "#fff";
+    pen.beginPath();
+    if (golden) {
+      pen.moveTo(x-size*3,y);
+      pen.lineTo(x+size*3,y);
+      pen.moveTo(x,y-size*3);
+      pen.lineTo(x,y+size*3);
+      pen.strokeStyle = "#ffe0a3";
+      pen.stroke();
+    }
+    pen.arc(x,y,size,0,Math.PI*2);
+    pen.fill();
+  }
+  stardust(t);
+  snowFrame = requestAnimationFrame(snowfall);
+}
+function setWeather() {
+  cancelAnimationFrame(snowFrame);
+  document.body.classList.toggle("still", !snowy);
+  $("weather").setAttribute("aria-pressed", snowy);
+  $("weather").title = snowy ? "关闭特效" : "开启特效";
+  if (snowy && visible) snowFrame = requestAnimationFrame(snowfall);
+  else pen.clearRect(0,0,snow.width,snow.height);
+}
+resizeSnow();
+window.addEventListener("resize",resizeSnow);
+new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting;
+  setWeather();
+}).observe(snow);
+$("weather").onclick = () => { snowy = !snowy; setWeather(); };
+setWeather();
+
+const winner = $("winner");
+let timer, confettiFrame;
+$("rulesBtn").onclick = () => $("rules").showModal();
+for (const modal of document.querySelectorAll("dialog")) {
+  modal.querySelector(".close").onclick = () => modal.close();
+  modal.onclick = e => {
+    if (e.target === modal && !modal.matches(":hover")) modal.close();
+  };
+}
+function celebrate() {
+  const canvas = $("burst");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width = canvas.clientWidth, h = canvas.height = canvas.clientHeight;
+  const pieces = Array.from({length:105},(_,i) => ({
+    dx:(Math.random()-.5)*w*1.7, dy:-Math.random()*h*1.3,
+    color:["#f55b4c","#ffe2a2","#ffb637","#f8faff"][i%4]
+  }));
+  const start = performance.now();
+  function tick(now) {
+    const t = (now-start)/1000;
+    ctx.clearRect(0,0,w,h);
+    if (t>2) return;
+    ctx.globalAlpha = Math.max(0, .9-t*.5);
+    for (const {dx,dy,color} of pieces) {
+      ctx.save();
+      ctx.translate(w/2+dx*t, h*.32+dy*t+h*.8*t*t);
+      ctx.rotate(t*6+dy);
+      ctx.fillStyle = color;
+      ctx.fillRect(-2,-4,4,8);
+      ctx.restore();
+    }
+    confettiFrame = requestAnimationFrame(tick);
+  }
+  confettiFrame = requestAnimationFrame(tick);
+}
+function finish() {
+  clearTimeout(timer);
+  winner.classList.remove("rolling");
+  $("winnerTitle").textContent = demo ? "试抽结果 · 仅供演示" : "恭喜圣诞幸运儿";
+  $("name").textContent = "@"+result.user;
+  $("quote").textContent = result.text;
+  $("source").href = result.link;
+  $("notice").textContent = "第 "+result.ticket+" 号  ·  " + (demo ? "正式活动于东八区 21:00 截止" : "圣诞快乐！");
+  $("outcome").hidden = false;
+  $("skip").hidden = true;
+  if (snowy) celebrate();
+}
+$("reveal").onclick = () => {
+  $("outcome").hidden = true;
+  $("skip").hidden = false;
+  $("winnerTitle").textContent = demo ? "正在揭晓试抽结果…" : "正在揭晓幸运儿…";
+  winner.classList.add("rolling");
+  winner.showModal();
+  if (!snowy) return finish();
+  let step = 0;
+  function roll() {
+    if (step === 32) return finish();
+    $("name").textContent = "@"+people[Math.floor(step*people.length/32)].user;
+    timer = setTimeout(roll, 45+Math.pow(step++/32,5)*270);
+  }
+  roll();
+};
+$("skip").onclick = finish;
+winner.onclose = () => {
+  clearTimeout(timer);
+  cancelAnimationFrame(confettiFrame);
+  $("burst").width = 0;
+};
