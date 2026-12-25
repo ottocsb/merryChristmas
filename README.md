@@ -4,9 +4,11 @@
 
 ## 网页与发布
 
-本地直接打开 [docs/index.html](docs/index.html)。网页使用相对路径，不依赖后端或构建工具。点击「揭晓幸运儿」只回放预定结果。右上角可切换音乐和降雪特效，系统启用减少动态效果时默认关闭动画。
+本地直接打开 [docs/index.html](docs/index.html)。网页使用相对路径，不依赖后端或构建工具。点击「揭晓幸运儿」，下拉右侧红球即可播放已记录的结果。再次下拉只会重播。右上角可切换音乐和降雪特效。
 
-GitHub Pages 的发布源选择 `main` 分支的 `/docs` 目录。发布前核对页面上的演示或正式标记。发布后，所有访客都能读取网页中的账号、留言、时间、原回复链接和抽奖结果。正式抽奖完成后，同步更新 `docs/data.js` 和 `docs/entries.txt`，不需要再修改页面。
+首次发布时，打开 [仓库的 Pages 设置](https://github.com/ottocsb/merryChristmas/settings/pages)，选择 **Deploy from a branch**，分支选 `main`，目录选 `/docs`，点击 **Save**。部署成功后访问 [圣诞抽奖网页](https://ottocsb.github.io/merryChristmas/)。之后推送到 `main` 的网页变更会自动发布。
+
+发布前核对页面上的演示或正式标记。公开仓库中的账号、留言、时间、原回复链接和抽奖结果都可被访客读取。正式抽奖完成后，同步提交并推送 `docs/data.js` 和 `docs/entries.txt`，不需要再修改页面。
 
 ## 演示复核
 
