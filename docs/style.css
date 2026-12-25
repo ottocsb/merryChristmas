@@ -127,13 +127,17 @@ code{overflow-wrap:anywhere;user-select:all}
 details p{margin-bottom:2px}
 .mobile-original{display:none}
 #winner{
-  width:min(94%,604px);max-height:94dvh;padding:26px 0 20px;text-align:center;
+  width:min(94%,740px);max-height:94dvh;padding:26px 0 20px;text-align:center;
   background:linear-gradient(#07193261,#081c38cb 68%,#06132bf5),url(assets/forest.png) center/cover;
   box-shadow:inset 0 1px 2px #ffedbd80,0 28px 90px #0007;
 }
 #winner .close{z-index:3;top:10px;right:10px;background:#091328a8}
 #burst{z-index:2}
-.machine{position:relative;width:min(87%,85dvh);margin:auto;left:-4%;filter:drop-shadow(0 10px 14px #020a1c80);user-select:none}
+/* 卷轴窗口中心在原图宽度的 47.75%，以它为准居中，拉杆单独占用右侧留白。 */
+.machine{
+  position:relative;width:min(79%,85dvh);margin:auto;translate:2.25% 0;
+  filter:drop-shadow(0 10px 14px #020a1c80);user-select:none;
+}
 .machine img{display:block;width:100%;height:auto;clip-path:inset(0 5.8% 0 0)}
 /* 拉杆以机身右侧为支点，红球和金属杆共用同一段行程。 */
 @property --pull{syntax:"<number>";inherits:true;initial-value:0}
@@ -228,9 +232,29 @@ details p{margin-bottom:2px}
 #skip{margin-top:18px}
 #replay svg{vertical-align:-.24em;margin-right:7px}
 @media(max-width:520px){
-  #winner{padding-top:42px;border-radius:26px}
+  #winner{width:calc(100% - 16px);max-width:none;padding-top:42px;border-radius:26px}
+  /* 窄屏保留完整的 48px 拉杆触控区。 */
+  .machine{width:min(79%,calc(92% - 50px),85dvh)}
   .prize p:first-child{font-size:15px}
   #quote{font-size:17px}
+}
+@media(orientation:landscape) and (max-height:690px){
+  #winner{width:min(94%,740px,128dvh);padding-block:12px;scrollbar-gutter:stable both-edges}
+  .machine{width:min(79%,85dvh,max(225px,150dvh - 310px))}
+  #lever:before{width:clamp(32px,9dvh,88%)}
+  .prize{padding-top:4px}
+  .prize p{line-height:1.4}
+  #name{font-size:21px}
+  #quote{font-size:16px;margin:0}
+  #notice{margin:4px 0}
+  #skip,#replay{padding-block:5px}
+  #skip{margin-top:6px}
+  #spinning:not([hidden]):before{font-size:38px}
+}
+@media(orientation:landscape) and (max-height:350px){
+  #quote{display:inline}
+  #source{display:inline-flex;margin-left:8px}
+  #notice{margin:1px 0}
 }
 .still *,.still :after{animation:none!important}
 @media(min-width:1827px){.art{width:1940px;mask-image:linear-gradient(to right,transparent,#000 10% 90%,transparent)}}
