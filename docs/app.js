@@ -98,15 +98,26 @@ $("music").onclick = async () => {
     try { await song.play(); }
     catch { $("music").title = "播放失败，请重试"; return; }
   } else song.pause();
+};
+song.onplay = song.onpause = () => {
   $("music").setAttribute("aria-pressed", !song.paused);
   $("music").title = song.paused ? "播放音乐" : "暂停音乐";
 };
+// 默认播放音乐。浏览器拦截自动播放时，等首次点击或按键再开始。
+function autoplay(e) {
+  if (!e?.target.closest?.("#music")) song.play().catch(() => {});
+}
+for (const type of ["click","keydown"]) {
+  addEventListener(type, autoplay);
+  song.addEventListener("play", () => removeEventListener(type, autoplay), {once:true});
+}
+autoplay();
 
 // 用时间驱动飘雪，离开首屏即暂停渲染。
 const snow = $("flakes");
 const pen = snow.getContext("2d");
 const art = document.querySelector(".art");
-let snowy = !reduce, visible = true, snowFrame, dots = [];
+let snowy = true, visible = true, snowFrame, dots = [];
 let globe;
 function resizeSnow() {
   snow.width = snow.clientWidth;
